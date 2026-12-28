@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    image: taskapi:1.5
+    image: taskapi:1.7
     ports:
       - "5001:8080"
     environment:
