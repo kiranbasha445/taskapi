@@ -1,3 +1,5 @@
+using Npgsql;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -17,19 +19,29 @@ var summaries = new[]
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
 
-app.MapGet("/weatherforecast", () =>
+app.MapGet("/version", () => "1.3");
+var db = NpgsqlDataSource.Create(app.Configuration.GetConnectionString("Db")!);
+
+await using (var cmd = db.CreateCommand("CREATE TABLE IF NOT EXISTS tasks (id serial PRIMARY KEY, title text NOT NULL)"))
+    await cmd.ExecuteNonQueryAsync();
+
+app.MapGet("/tasks", async () =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var list = new List<string>();
+    await using var cmd = db.CreateCommand("SELECT title FROM tasks ORDER BY id");
+    await using var reader = await cmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync()) list.Add(reader.GetString(0));
+    return list;
+});
+
+app.MapPost("/tasks", async (NewTask task) =>
+{
+    await using var cmd = db.CreateCommand("INSERT INTO tasks (title) VALUES ($1)");
+    cmd.Parameters.AddWithValue(task.Title);
+    await cmd.ExecuteNonQueryAsync();
+    return Results.Created("/tasks", task);
+});
+
 
 app.Run();
 
@@ -37,3 +49,4 @@ record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
 }
+record NewTask(string Title);
