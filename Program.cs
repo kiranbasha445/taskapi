@@ -43,7 +43,7 @@ app.MapPost("/tasks", async (NewTask task) =>
 });
 
 
-app.Run();
+app.Run()
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
