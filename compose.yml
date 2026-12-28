@@ -1,6 +1,6 @@
 services:
   api:
-    image: ghcr.io/kiranbasha445/taskapi:a4b415bb501a080236675ff0df6cb93bf0e4a213
+    image: ghcr.io/kiranbasha445/taskapi:68d6dc09a160e9cb68401944a299a4bd7f729e18
     ports:
       - "5001:8080"
     environment:
