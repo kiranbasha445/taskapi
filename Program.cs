@@ -36,6 +36,8 @@ app.MapGet("/tasks", async () =>
 
 app.MapPost("/tasks", async (NewTask task) =>
 {
+    if (!TaskRules.IsValidTitle(task.Title)) return Results.BadRequest("Title is required");
+  
     await using var cmd = db.CreateCommand("INSERT INTO tasks (title) VALUES ($1)");
     cmd.Parameters.AddWithValue(task.Title);
     await cmd.ExecuteNonQueryAsync();
