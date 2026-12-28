@@ -19,7 +19,7 @@ var summaries = new[]
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
 
-app.MapGet("/version", () => "2.0");
+app.MapGet("/version", () => "3.0");
 var db = NpgsqlDataSource.Create(app.Configuration.GetConnectionString("Db")!);
 
 await using (var cmd = db.CreateCommand("CREATE TABLE IF NOT EXISTS tasks (id serial PRIMARY KEY, title text NOT NULL)"))
